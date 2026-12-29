@@ -74,7 +74,7 @@ export default function UserInput() {
   }
 
   function handleSubmit() {
-    if (matchIndex >= 0) {
+    if (matchIndex >= 0 && match.length > 0) {
       registerAttempt(match[matchIndex]);
       setSearch("");
       setIsListOpen(false);
