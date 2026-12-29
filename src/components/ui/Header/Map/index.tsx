@@ -18,7 +18,14 @@ export default function Map() {
 
   return (
     <MainMapContainer>
-      <MapContainer center={[0, 0]} zoom={0} maxBounds={MAP_BOUNDS} maxBoundsViscosity={1} minZoom={1} fadeAnimation>
+      <MapContainer
+        center={[0, 0]}
+        zoom={0}
+        maxBounds={MAP_BOUNDS}
+        maxBoundsViscosity={1}
+        minZoom={1}
+        maxZoom={10}
+        fadeAnimation>
         <TileLayer url={theme?.map ?? ""} noWrap />
       </MapContainer>
     </MainMapContainer>

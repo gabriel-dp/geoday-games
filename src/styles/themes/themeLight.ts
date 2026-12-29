@@ -2,7 +2,7 @@ import { AppTheme } from "@/styles/themes";
 
 export const LightTheme: AppTheme = {
   logo: "logo-normal.webp",
-  map: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",
+  map: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
   primary: "#37474F",
   primaryText: "#EEEEEE",
   primaryHighlight: "#455A64",

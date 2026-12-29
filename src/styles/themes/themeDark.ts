@@ -2,7 +2,7 @@ import { AppTheme } from "@/styles/themes";
 
 export const DarkTheme: AppTheme = {
   logo: "logo-white.webp",
-  map: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",
+  map: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
   primary: "#EEEEEE",
   primaryText: "#37474F",
   primaryHighlight: "#CCCCCC",
@@ -10,8 +10,8 @@ export const DarkTheme: AppTheme = {
   background: "#37474F",
   light: "#EEEEEE",
   dark: "#222222",
-  correct: "#2EA043", // vivid green for dark UI
-  almost: "#D29922", // rich amber/yellow
-  wrong: "#e04b43", // strong accessible red
-  neutral: "#4e97eb", // bright readable blue
+  correct: "#2EA043", //green
+  almost: "#D29922", // yellow
+  wrong: "#e04b43", // red
+  neutral: "#4e97eb", // blue
 };
