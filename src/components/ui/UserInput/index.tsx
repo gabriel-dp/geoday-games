@@ -26,7 +26,7 @@ export default function UserInput() {
   const [openForfeitPopup, ForfeitPopup] = usePopup(<Forfeit />);
   const [openHintsPopup, HintsPopup] = usePopup(<Hints />);
 
-  const [search, setSearch, searchTimed] = useSearchTimeout(250);
+  const [search, setSearch, searchTimed] = useSearchTimeout(100);
   const match = matchCountriesSearch(searchTimed, dictionary, 10);
   const [matchIndex, setMatchIndex] = useState<number>(-1);
 
