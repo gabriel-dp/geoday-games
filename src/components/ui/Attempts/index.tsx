@@ -30,7 +30,7 @@ export default function Attempts() {
   const { t } = useLanguage();
   const {
     data: { dictionary, answer },
-    daily: { attempts, hasFofeited, state },
+    game: { attempts, hasFofeited, state },
     functions: { changeToInfinite },
   } = useGame();
 

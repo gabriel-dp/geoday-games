@@ -149,7 +149,7 @@ export function GameProvider(props: { children: React.ReactNode; mode: GameMode 
   };
 
   const value = {
-    daily: game,
+    game,
     data: {
       status,
       dictionary,

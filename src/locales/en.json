@@ -50,7 +50,8 @@
     "statistics": "Statistics",
     "settings": "Settings",
     "forfeit": "Forfeit",
-    "hints": "Hints"
+    "hints": "Hints",
+    "start": "Start here, pick a country"
   },
   "configs": {
     "theme": {

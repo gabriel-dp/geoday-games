@@ -19,7 +19,7 @@ export default function FlagPage() {
   const { t } = useLanguage();
   const {
     data: { status, dictionary, answer },
-    daily: { state, attempts, hasFofeited },
+    game: { state, attempts, hasFofeited },
     functions: { forfeit, changeToInfinite },
   } = useGame();
 

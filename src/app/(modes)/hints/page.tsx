@@ -12,7 +12,7 @@ import UserInput from "@/components/ui/UserInput";
 export default function HintsPage() {
   const {
     data: { status },
-    daily: { state },
+    game: { state },
   } = useGame();
 
   let body: JSX.Element = <></>;

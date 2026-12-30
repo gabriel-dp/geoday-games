@@ -10,6 +10,7 @@ import usePopup from "@/hooks/usePopup";
 import { matchCountriesSearch } from "@/utils/countryUtils";
 import IconButton from "@/components/IconButton";
 import Input from "@/components/Input";
+import Tip from "@/components/Tip";
 
 import Forfeit from "./Forfeit";
 import Hints from "./Hints";
@@ -21,6 +22,7 @@ export default function UserInput() {
   const {
     data: { dictionary },
     functions: { registerAttempt, usedHints },
+    game: { attempts },
   } = useGame();
 
   const [openForfeitPopup, ForfeitPopup] = usePopup(<Forfeit />);
@@ -122,6 +124,7 @@ export default function UserInput() {
       )}
       {ForfeitPopup}
       {HintsPopup}
+      {!isListOpen && attempts.length == 0 && <Tip content={<p>{t("popups.start")}</p>} position="top" />}
     </UserInteractContainer>
   );
 }

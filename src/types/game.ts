@@ -38,7 +38,7 @@ export interface GameFunctions {
 }
 
 export interface GameContextI {
-  daily: GameRound;
+  game: GameRound;
   data: GameData;
   functions: GameFunctions;
 }
@@ -54,7 +54,7 @@ export const initialRound = (): GameRound => ({
 });
 
 export const initialState = (): GameContextI => ({
-  daily: initialRound(),
+  game: initialRound(),
   data: {
     status: FetchStatus.IDLE,
     dictionary: {},

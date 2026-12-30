@@ -36,4 +36,5 @@ export const CountryListContainer = styled.div`
   left: 50%;
   bottom: calc(100% + 0.5rem);
   transform: translateX(-50%);
+  z-index: 1;
 `;
