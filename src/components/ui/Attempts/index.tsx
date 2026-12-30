@@ -1,7 +1,13 @@
 "use client";
 
 import { Fragment, useEffect, useRef } from "react";
-import { MdOutlineGroups, MdPhotoSizeSelectSmall, MdOutlineExplore, MdOutlinePublic } from "react-icons/md";
+import {
+  MdOutlineGroups as PopulationIcon,
+  MdPhotoSizeSelectSmall as AreaIcon,
+  MdOutlineExplore as DistanceIcon,
+  MdOutlinePublic as ContinentIcon,
+  MdReplay as ReplayIcon,
+} from "react-icons/md";
 
 import useGame from "@/contexts/game/useGame";
 import useLanguage from "@/contexts/language/useLanguage";
@@ -14,6 +20,8 @@ import {
   Category,
   Congratulations,
   CountryName,
+  InfiniteCell,
+  InfiniteButton,
   TableAttempts,
   TableContainer,
 } from "./styles";
@@ -23,15 +31,16 @@ export default function Attempts() {
   const {
     data: { dictionary, answer },
     daily: { attempts, hasFofeited, state },
+    functions: { changeToInfinite },
   } = useGame();
 
   const hasWon = state == "finished" && !hasFofeited;
 
   const CATEGORIES = [
-    { name: t`categories.continent`, icon: MdOutlinePublic, component: ContinentCategory },
-    { name: t`categories.area`, icon: MdPhotoSizeSelectSmall, component: AreaCategory },
-    { name: t`categories.population`, icon: MdOutlineGroups, component: PopulationCategory },
-    { name: t`categories.distance`, icon: MdOutlineExplore, component: DistanceCategory },
+    { name: t`categories.continent`, icon: ContinentIcon, component: ContinentCategory },
+    { name: t`categories.area`, icon: AreaIcon, component: AreaCategory },
+    { name: t`categories.population`, icon: PopulationIcon, component: PopulationCategory },
+    { name: t`categories.distance`, icon: DistanceIcon, component: DistanceCategory },
   ];
 
   // Scrolls to the bottom every time that a new attempt is registered or the game ends
@@ -100,6 +109,16 @@ export default function Attempts() {
                 ))}
               </Attempt>
             </>
+          )}
+          {state === "finished" && (
+            <tr>
+              <InfiniteCell colSpan={CATEGORIES.length}>
+                <InfiniteButton type="button" onClick={changeToInfinite}>
+                  <ReplayIcon className="icon" />
+                  {t`infinite.play`}
+                </InfiniteButton>
+              </InfiniteCell>
+            </tr>
           )}
         </tbody>
       </TableAttempts>

@@ -1,6 +1,7 @@
 "use client";
 
 import { JSX, useEffect } from "react";
+import { MdReplay as ReplayIcon } from "react-icons/md";
 
 import useGame from "@/contexts/game/useGame";
 import useLanguage from "@/contexts/language/useLanguage";
@@ -8,6 +9,7 @@ import Loading from "@/components/Loading";
 import Header from "@/components/ui/Header";
 import UserInput from "@/components/ui/UserInput";
 import FlagMosaic from "@/components/ui/FlagMosaic";
+import { InfiniteButton } from "@/components/ui/Attempts/styles";
 
 import { AttemptsCounter, BodyContent, EndMessage, FlagSection, GuessItem, GuessesList, MainContainer } from "./styles";
 
@@ -18,7 +20,7 @@ export default function FlagPage() {
   const {
     data: { status, dictionary, answer },
     daily: { state, attempts, hasFofeited },
-    functions: { forfeit },
+    functions: { forfeit, changeToInfinite },
   } = useGame();
 
   const hasWon = state === "finished" && !hasFofeited;
@@ -73,6 +75,13 @@ export default function FlagPage() {
                 <h2>{t("flag_mode.answer_reveal")}</h2>
                 <p>{dictionary[answer]?.name.exact}</p>
               </EndMessage>
+            )}
+
+            {state === "finished" && (
+              <InfiniteButton type="button" onClick={changeToInfinite}>
+                <ReplayIcon className="icon" />
+                {t("infinite.play")}
+              </InfiniteButton>
             )}
           </GuessesList>
         </>

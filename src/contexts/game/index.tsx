@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
 
 import { Country } from "@/types/country";
-import { GameContextI, GameDaily, GameMode, State, initialDaily, initialState } from "@/types/game";
+import { GameContextI, GameRound, GameMode, State, initialRound, initialState } from "@/types/game";
 import { FetchStatus } from "@/hooks/useFetchData";
 import useStoredState from "@/hooks/useStoredState";
 import { useDictionary, getDailyAnswer } from "@/utils/countryUtils";
@@ -18,51 +18,61 @@ const STORAGE_KEYS: Record<GameMode, string> = {
   flag: "flagDaily",
 };
 
+const pendingResults = new Map<string, Promise<boolean>>();
+
 export function GameProvider(props: { children: React.ReactNode; mode: GameMode }) {
-  const [daily, setDaily] = useStoredState<GameDaily>(STORAGE_KEYS[props.mode], initialDaily());
+  // Game data
+  const { recordResult } = useStats();
+  const [storedDaily, setDaily] = useStoredState<GameRound>(STORAGE_KEYS[props.mode], initialRound());
+  const daily: GameRound = hasExpired(new Date(storedDaily.expirationTime)) ? initialRound() : storedDaily;
+  const [infiniteGame, setInfiniteGame] = useState<GameRound | null>(null);
+  const game: GameRound = infiniteGame ?? daily;
+
+  // Countries data
   const [data, requestStatus] = useCountries();
   const dictionary = useDictionary(data);
-  const answer = getDailyAnswer(dictionary, props.mode);
-  const { recordResult } = useStats();
+  const [infiniteAnswer, setInfiniteAnswer] = useState<string | null>(null);
+  const answer = infiniteAnswer ?? (data.length > 0 ? getDailyAnswer(dictionary, props.mode) : "");
 
   // Controls status based on requestStatus
   const [status, setStatus] = useState<FetchStatus>(FetchStatus.IDLE);
   useEffect(() => {
-    const TIME = 3000;
+    const TIME = 2000;
     switch (requestStatus) {
       case "success":
-        if (Object.keys(dictionary).length == 0) break;
-        setTimeout(() => setStatus(FetchStatus.SUCCESS), TIME);
-        break;
+        if (data.length === 0) break;
+        const successTimer = setTimeout(() => setStatus(FetchStatus.SUCCESS), TIME);
+        return () => clearTimeout(successTimer);
       case "error":
-        setTimeout(() => setStatus(FetchStatus.ERROR), TIME);
-        break;
+        const errorTimer = setTimeout(() => setStatus(FetchStatus.ERROR), TIME);
+        return () => clearTimeout(errorTimer);
       default:
         setStatus(requestStatus);
     }
-  }, [requestStatus, dictionary]);
+  }, [requestStatus, data.length]);
 
   // Resets daily data if it has expired
   useEffect(() => {
-    if (hasExpired(new Date(daily.expirationTime))) {
-      setDaily(initialDaily());
-    }
-  }, [daily.expirationTime, setDaily]);
+    if (daily !== storedDaily) setDaily(daily);
+  }, [daily, storedDaily, setDaily]);
+
+  const updateGame = useCallback(
+    (update: Partial<GameRound>) => {
+      if (infiniteGame !== null) {
+        setInfiniteGame((previous) => (previous === null ? previous : { ...previous, ...update }));
+      } else {
+        setDaily((previous) => ({ ...previous, ...update }));
+      }
+    },
+    [infiniteGame, setDaily],
+  );
 
   // Controls the game state based on request status
   useEffect(() => {
-    if (daily.state == "idle" && status == "success") {
-      setDaily((prev) => ({ ...prev, state: State.PLAYING }));
+    if (game.state === State.IDLE && status === FetchStatus.SUCCESS) {
+      updateGame({ state: State.PLAYING });
     }
-  }, [daily.state, setDaily, status]);
-
-  // Controls when the game finishes
-  useEffect(() => {
-    const { length } = daily.attempts;
-    if (length > 0 && daily.attempts[length - 1] == answer) {
-      setDaily((prev) => ({ ...prev, state: State.FINISHED }));
-    }
-  }, [daily.attempts, answer, setDaily]);
+  }, [game.state, status, updateGame]);
 
   // Record result when game transitions to finished
   useEffect(() => {
@@ -75,47 +85,71 @@ export function GameProvider(props: { children: React.ReactNode; mode: GameMode 
         forfeited: daily.hasFofeited,
       });
     }
-  }, [daily.state]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [daily, recordResult]);
 
   // Submit result to global stats anonymously when game ends
   useEffect(() => {
     if (daily.state !== State.FINISHED || daily.globalSynced) return;
-    fetch("/api/global-stats", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        mode: props.mode,
-        date: getTodayString(),
-        attempts: daily.attempts.length,
-        won: !daily.hasFofeited,
-      }),
-    })
-      .then((res) => {
-        if (res.ok) setDaily((prev) => ({ ...prev, globalSynced: true }));
+    const resultKey = `${props.mode}:${new Date(daily.expirationTime).toISOString()}`;
+    let request = pendingResults.get(resultKey);
+    if (!request) {
+      request = fetch("/api/global-stats", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: props.mode,
+          date: getTodayString(),
+          attempts: daily.attempts.length,
+          won: !daily.hasFofeited,
+        }),
       })
-      .catch(() => {});
-  }, [daily.state, daily.globalSynced, daily.attempts.length, daily.hasFofeited, props.mode, setDaily]);
+        .then((res) => res.ok)
+        .catch(() => false)
+        .finally(() => pendingResults.delete(resultKey));
+      pendingResults.set(resultKey, request);
+    }
+    request.then((success) => {
+      if (success) {
+        setDaily((previous) =>
+          new Date(previous.expirationTime).toISOString() === new Date(daily.expirationTime).toISOString() &&
+          previous.state === State.FINISHED &&
+          !previous.globalSynced
+            ? { ...previous, globalSynced: true }
+            : previous,
+        );
+      }
+    });
+  }, [daily, props.mode, setDaily]);
 
   const registerAttempt = (country: Country): void => {
-    if (daily.attempts.every((attempt) => country.id != attempt)) {
-      setDaily((prev) => ({ ...prev, attempts: [...prev.attempts, country.id] }));
-    }
+    if (status !== FetchStatus.SUCCESS || game.attempts.includes(country.id)) return;
+    updateGame({
+      attempts: [...game.attempts, country.id],
+      state: country.id === answer ? State.FINISHED : State.PLAYING,
+    });
   };
 
   const forfeit = () => {
-    if (daily.state == "playing") setDaily((prev) => ({ ...prev, state: State.FINISHED, hasFofeited: true }));
+    updateGame({ state: State.FINISHED, hasFofeited: true });
   };
 
   const usedHints = () => {
-    if (daily.state == "playing") setDaily((prev) => ({ ...prev, usedHints: true }));
+    updateGame({ usedHints: true });
   };
 
   const usedMap = () => {
-    if (daily.state == "playing") setDaily((prev) => ({ ...prev, usedMap: true }));
+    updateGame({ usedMap: true });
+  };
+
+  const changeToInfinite = () => {
+    if (game.state === State.FINISHED && data.length > 0) {
+      setInfiniteAnswer(getDailyAnswer(dictionary, props.mode + Math.random()));
+      setInfiniteGame({ ...initialRound(), state: State.PLAYING });
+    }
   };
 
   const value = {
-    daily,
+    daily: game,
     data: {
       status,
       dictionary,
@@ -127,6 +161,7 @@ export function GameProvider(props: { children: React.ReactNode; mode: GameMode 
       forfeit,
       usedHints,
       usedMap,
+      changeToInfinite,
     },
   };
 

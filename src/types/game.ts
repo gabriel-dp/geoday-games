@@ -12,7 +12,7 @@ export enum State {
   FINISHED = "finished",
 }
 
-export interface GameDaily {
+export interface GameRound {
   state: State;
   attempts: CountryId[];
   usedMap: boolean;
@@ -34,15 +34,16 @@ export interface GameFunctions {
   forfeit: () => void;
   usedHints: () => void;
   usedMap: () => void;
+  changeToInfinite: () => void;
 }
 
 export interface GameContextI {
-  daily: GameDaily;
+  daily: GameRound;
   data: GameData;
   functions: GameFunctions;
 }
 
-export const initialDaily = (): GameDaily => ({
+export const initialRound = (): GameRound => ({
   state: State.IDLE,
   attempts: [],
   usedHints: false,
@@ -53,7 +54,7 @@ export const initialDaily = (): GameDaily => ({
 });
 
 export const initialState = (): GameContextI => ({
-  daily: initialDaily(),
+  daily: initialRound(),
   data: {
     status: FetchStatus.IDLE,
     dictionary: {},
@@ -65,5 +66,6 @@ export const initialState = (): GameContextI => ({
     forfeit: () => {},
     usedHints: () => {},
     usedMap: () => {},
+    changeToInfinite: () => {},
   },
 });

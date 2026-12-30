@@ -18,6 +18,9 @@
     }
   },
   "placeholder": "Type the name...",
+  "infinite": {
+    "play": "Play again"
+  },
   "help": {
     "mission": "Your mission is to guess the country of the day using the data provided by your attempts",
     "input": "Enter any country in the input by typing its name",

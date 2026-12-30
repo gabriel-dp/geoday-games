@@ -18,6 +18,9 @@
     }
   },
   "placeholder": "Escreva o nome...",
+  "infinite": {
+    "play": "Jogar novamente"
+  },
   "help": {
     "mission": "Sua missão é adivinhar o país do dia usando os dados das suas tentativas",
     "input": "Insira qualquer país no campo de texto digitando o nome",

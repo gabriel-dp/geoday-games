@@ -143,6 +143,8 @@ export const Congratulations = styled.td`
     font-size: 4rem;
     line-height: 1;
     animation: ${bounce} 1.5s ease-in-out infinite;
+    margin-bottom: 0.5rem;
+    filter: drop-shadow(0 0 1px rgba(255, 255, 255, 1));
   }
 
   h2 {
@@ -155,4 +157,24 @@ export const Congratulations = styled.td`
     color: ${(props) => props.theme.primary};
     font-size: 0.875rem;
   }
+`;
+
+export const InfiniteCell = styled.td`
+  padding: 1rem 0;
+  text-align: center;
+`;
+
+export const InfiniteButton = styled.button`
+  background: ${(props) => props.theme.background};
+  color: ${(props) => props.theme.primary};
+  border: 1px solid ${(props) => props.theme.primary};
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 1rem 1.25rem;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
 `;
